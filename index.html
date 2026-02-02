@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire Tournaments</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        header {
+            background: linear-gradient(90deg, #ff4500, #00bfff);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px #ff4500;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #fff;
+        }
+        nav {
+            margin-top: 10px;
+        }
+        nav a {
+            color: #fff;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #ff4500;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .tournament-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .tournament-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00bfff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .tournament-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ff4500;
+        }
+        .tournament-card h3 {
+            color: #ff4500;
+            margin-bottom: 10px;
+        }
+        .btn {
+            background: #ff4500;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #e03e00;
+        }
+        .btn-secondary {
+            background: #00bfff;
+        }
+        .btn-secondary:hover {
+            background: #0099cc;
+        }
+        form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        form input, form button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        form button {
+            background: #ff4500;
+            color: #fff;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #000;
+            border: 2px solid #00bfff;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+        }
+        .leaderboard table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .leaderboard th, .leaderboard td {
+            padding: 10px;
+            border: 1px solid #00bfff;
+            text-align: center;
+        }
+        .leaderboard th {
+            background: #ff4500;
+        }
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            .tournament-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-fire"></i> Free Fire Tournaments</h1>
+        <nav>
+            <a href="#" onclick="showSection('home')">Home</a>
+            <a href="#" onclick="showSection('register')">Register</a>
+            <a href="#" onclick="showSection('login')">Login</a>
+            <a href="#" onclick="showSection('leaderboard')">Leaderboard</a>
+            <a href="#" onclick="showAdmin()" style="display:none;" id="adminLink">Admin</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div id="home" class="section">
+            <h2>Upcoming Tournaments</h2>
+            <div class="tournament-grid" id="tournamentList">
+                <!-- Tournaments will be loaded here -->
+            </div>
+        </div>
+
+        <div id="register" class="section" style="display:none;">
+            <h2>Register</h2>
+            <form id="registerForm">
+                <input type="text" id="regUsername" placeholder="Username" required>
+                <input type="email" id="regEmail" placeholder="Email" required>
+                <input type="password" id="regPassword" placeholder="Password" required>
+                <button type="submit">Register</button>
+            </form>
+        </div>
+
+        <div id="login" class="section" style="display:none;">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Username" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <div id="leaderboard" class="section" style="display:none;">
+            <h2>Leaderboard</h2>
+            <div class="leaderboard">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Results will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="admin" class="section" style="display:none;">
+            <h2>Admin Panel</h2>
+            <form id="addTournamentForm">
+                <input type="text" id="tournamentName" placeholder="Tournament Name" required>
+                <input type="datetime-local" id="tournamentTime" required>
+                <textarea id="tournamentRules" placeholder="Rules" required></textarea>
+                <input type="text" id="roomId" placeholder="Room ID" required>
+                <input type="text" id="prizeInfo" placeholder="Prize Info" required>
+                <button type="submit">Add Tournament</button>
+            </form>
+            <h3>Manage Tournaments</h3>
+            <div id="adminTournamentList"></div>
+        </div>
+    </div>
+
+    <div id="tournamentModal" class="modal">
+        <div class="modal-content">
+            <span onclick="closeModal()" style="float:right; cursor:pointer; font-size:1.5em;">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <p><strong>Time:</strong> <span id="modalTime"></span></p>
+            <p><strong>Rules:</strong> <span id="modalRules"></span></p>
+            <p><strong>Room ID:</strong> <span id="modalRoomId"></span></p>
+            <p><strong>Prize:</strong> <span id="modalPrize"></span></p>
+            <button class="btn" onclick="joinTournament()">Join Tournament</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let tournaments = JSON.parse(localStorage.getItem('tournaments')) || [
+            { id: 1, name: 'Battle Royale Cup', time: '2023-10-01T18:00', rules: 'Standard rules', roomId: '123456', prize: '$100' },
+            { id: 2, name: 'Squad Showdown', time: '2023-10-02T20:00', rules: 'Squad mode', roomId: '654321', prize: '$200' }
+        ];
+        let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [
+            { rank: 1, player: 'Player1', score: 1500 },
+            { rank: 2, player: 'Player2', score: 1400 }
+        ];
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(section).style.display = 'block';
+        }
+
+        function showAdmin() {
+            const password = prompt('Enter admin password:');
+            if (password === 'admin123') {
+                showSection('admin');
+            }
+        }
+
+        function loadTournaments() {
+            const list = document.getElementById('tournamentList');
+            list.innerHTML = '';
+            tournaments.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'tournament-card';
+                card.innerHTML = `
+                    <h3>${t.name}</h3>
+                    <p>Time: ${new Date(t.time).toLocaleString()}</p>
+                    <button class="btn" onclick="showTournamentDetails(${t.id})">View Details</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function showTournamentDetails(id) {
+            const t = tournaments.find(t => t.id === id);
+            document.getElementById('modalTitle').textContent = t.name;
+            document.getElementById('modalTime').textContent = new Date(t.time).toLocaleString();
+            document.getElementById('modalRules').textContent = t.rules;
+            document.getElementById('modalRoomId').textContent = t.roomId;
+            document.getElementById('modalPrize').textContent = t.prize;
+            document.getElementById('tournamentModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('tournamentModal').style.display = 'none';
+        }
+
+        function joinTournament() {
+            if (!currentUser) {
+                alert('Please login first!');
+                return;
+            }
+            alert('Joined successfully!');
+            closeModal();
+        }
+
+        function loadLeaderboard() {
+            const body = document.getElementById('leaderboardBody');
+            body.innerHTML = '';
+            leaderboard.forEach(l => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${l.rank}</td><td>${l.player}</td><td>${l.score}</td>`;
+                body.appendChild(row);
+            });
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            localStorage.setItem('user', JSON.stringify({ username, email, password }));
+            alert('Registered successfully!');
+            showSection('login');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.username === username && user.password === password) {
+                currentUser = user;
+                alert('Logged in!');
+                document.getElementById('adminLink').style.display = 'inline';
+                showSection('home');
+            } else {
+                alert('Invalid credentials!');
+            }
+        });
+
+        document.getElementById('addTournamentForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('tournamentName').value;
+            const time = document.getElementById('tournamentTime').value;
+            const rules = document.getElementById('tournamentRules').value;
+            const roomId = document.getElementById('roomId').value;
+            const prize = document.getElementById('prizeInfo').value;
+            tournaments.push({ id: Date.now(), name, time, rules, roomId, prize });
+            localStorage.setItem('tournaments', JSON.stringify(tournaments));
+            loadTournaments();
+            alert('Tournament added!');
+        });
+
+        // Initial load
+        loadTournaments();
+        loadLeaderboard();
+    </script>
+</body>
+  </html>
